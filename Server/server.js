@@ -1,0 +1,10 @@
+// require("dotenv").config();
+const express  = require("express");
+const cors = require("cors");
+// const pool = require("./server/config/database");
+// const userRouter = require("./server/api/users/user.router");
+const app = express();
+console.log("Express app created");
+app.use(cors());
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
