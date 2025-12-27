@@ -1,18 +1,25 @@
-const mysql = require("mysql");
+const mysql = require("mysql2");
 // Pool manage multiple connections
-var pool = mysql.createPool({ 
-
+var pool = mysql.createPool({
   connectionLimit: 10,
-  host: process.env.DB_HOST,
-  user: process.env.DB_USER,
-  password: process.env.DB_PASS,
-  database: process.env.MYSQL_DB,
+  host: "localhost",
+    port: 8889,
+  user: "abdu",
+  password: "87654321",
+  database: "evangadi-forum",
 });
 
 pool.getConnection(function (err, connection) {
-  console.log("DB is Connected");
-});
+  if (err) {
+    console.log("❌ DB Connection Failed:", err.message);
+    process.exit(1);
+  }
+  console.log("✅ DB is Connected");
+  connection.release();
 
+  // Call async function
+  createTables();
+});
 let registration = `CREATE TABLE if not exists registration(
     user_id int auto_increment,
     user_name varchar(255) not null,
@@ -52,25 +59,25 @@ let answer = `CREATE TABLE if not exists answer(
     FOREIGN KEY (user_id) REFERENCES registration(user_id),
     FOREIGN KEY (question_id) REFERENCES question(question_id)
 )`;
+async function createTables() {
+  try {
+    await pool.promise().query(registration);
+    console.log("registration table is created");
 
-pool.query(registration, (err, results) => {
-  if (err) throw err;
-  console.log("registration table is created");
-});
+    await pool.promise().query(profile);
+    console.log("profile table is created");
 
-pool.query(profile, (err, results) => {
-  if (err) throw err;
-  console.log("profile table is created");
-});
+    await pool.promise().query(question);
+    console.log("question table is created");
 
-pool.query(question, (err, results) => {
-  if (err) throw err;
-  console.log("question table is created");
-});
+    await pool.promise().query(answer);
+    console.log("answer table is created");
+  } catch (err) {
+    console.log("Error:", err.message);
+    throw err;
+  }
+}
 
-pool.query(answer, (err, results) => {
-  if (err) throw err;
-  console.log("answer table is created");
-});
-
+// Call it
+createTables();
 module.exports = pool;
